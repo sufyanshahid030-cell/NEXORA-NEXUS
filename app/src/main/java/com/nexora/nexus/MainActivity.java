@@ -36,7 +36,8 @@ public class MainActivity extends Activity {
         drawer=false;base();root.setGravity(Gravity.CENTER);
         TextView orb=txt("N",76,cyan,Gravity.CENTER);GradientDrawable glow=panel(0x5535dfff,0xff35dfff,34);orb.setBackground(glow);orb.setElevation(dp(18));LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(dp(126),dp(126));op.gravity=Gravity.CENTER;root.addView(orb,op);
         root.addView(gap(28));TextView name=txt("N E X O R A",27,white,Gravity.CENTER);root.addView(name);
-        TextView sub=txt("N E X U S   //   ANDROID EXPERIENCE",10,cyan,Gravity.CENTER);root.addView(sub);root.addView(gap(26));
+        TextView sub=txt("N E X U S   //   NEXT-GEN ANDROID INTERFACE",10,cyan,Gravity.CENTER);root.addView(sub);
+        root.addView(gap(12));root.addView(txt("SYSTEM ONLINE  •  VISUAL ENGINE  •  NEXORA CORE",9,0xff91a3c4,Gravity.CENTER));root.addView(gap(26));
         TextView desc=txt("A new dimension for your everyday.",15,muted,Gravity.CENTER);root.addView(desc);
         root.addView(gap(38));TextView status=txt("SYSTEM INTRODUCTION",11,0xff91a3c4,Gravity.CENTER);root.addView(status);
         TextView timer=txt("20",34,white,Gravity.CENTER);root.addView(timer);
@@ -58,10 +59,10 @@ public class MainActivity extends Activity {
         TextView phase=txt(setupSteps[0],14,white,Gravity.CENTER);glass.addView(phase);glass.addView(gap(18));
         ProgressBar progress=new ProgressBar(this,null,android.R.attr.progressBarStyleHorizontal);progress.setMax(20);progress.setProgress(0);if(Build.VERSION.SDK_INT>=21){progress.setProgressTintList(android.content.res.ColorStateList.valueOf(cyan));progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xff263b52));}glass.addView(progress,new LinearLayout.LayoutParams(-1,dp(6)));
         TextView count=txt("20 seconds remaining",11,muted,Gravity.CENTER);glass.addView(gap(14));glass.addView(count);
-        root.addView(gap(26));TextView note=txt("NEXT: Choose NEXORA NEXUS as your default Home app.",11,0xffb5c6dc,Gravity.CENTER);root.addView(note);
+        root.addView(gap(26));TextView note=txt("20-SECOND SYSTEM PREPARATION  •  DEFAULT HOME IS OPTIONAL",10,0xffb5c6dc,Gravity.CENTER);root.addView(note);
         root.addView(gap(22));TextView done=button("PLEASE WAIT…");done.setAlpha(.5f);root.addView(done,new LinearLayout.LayoutParams(-1,dp(54)));done.setEnabled(false);
         if(setupTick!=null)handler.removeCallbacks(setupTick);setupSeconds=20;
-        setupTick=new Runnable(){public void run(){setupSeconds--;int elapsed=20-setupSeconds;progress.setProgress(elapsed);count.setText(Math.max(0,setupSeconds)+" seconds remaining");phase.setText(setupSteps[Math.min(setupSteps.length-1,elapsed/4)]);if(setupSeconds<=0){done.setText("CONTINUE TO HOME SETUP  →");done.setAlpha(1f);done.setEnabled(true);done.setOnClickListener(v->requestDefaultLauncher());}else handler.postDelayed(this,1000);}};
+        setupTick=new Runnable(){public void run(){setupSeconds--;int elapsed=20-setupSeconds;progress.setProgress(elapsed);count.setText(Math.max(0,setupSeconds)+" seconds remaining");phase.setText(setupSteps[Math.min(setupSteps.length-1,elapsed/4)]);if(setupSeconds<=0){done.setText("CONTINUE TO HOME SETUP  →");done.setAlpha(1f);done.setEnabled(true);done.setOnClickListener(v->{getPreferences(0).edit().putBoolean("onboarding_done",true).apply();showHome();});}else handler.postDelayed(this,1000);}};
         handler.postDelayed(setupTick,1000);
     }
     private void requestDefaultLauncher(){
@@ -77,6 +78,8 @@ public class MainActivity extends Activity {
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
         TextView brand=txt("NEXORA",20,cyan,Gravity.CENTER_VERTICAL|Gravity.LEFT);top.addView(brand,new LinearLayout.LayoutParams(0,dp(42),1));
         TextView chip=txt("NEXUS  •  ONLINE",9,0xffb6c9df,Gravity.CENTER);chip.setPadding(dp(10),dp(7),dp(10),dp(7));chip.setBackground(panel(0x332c7894,0x6635dfff,20));top.addView(chip);root.addView(top);
+        TextView system=txt("●  SYSTEM READY     5G / WI-FI     ◈ BATTERY",9,0xff91a3c4,Gravity.CENTER);system.setPadding(0,dp(8),0,0);root.addView(system);
+        TextView panelBtn=txt("⌄  NOTIFICATION & QUICK PANEL",10,cyan,Gravity.CENTER);panelBtn.setPadding(0,dp(10),0,dp(4));root.addView(panelBtn);panelBtn.setOnClickListener(v->showNotificationPanel());
         root.addView(gap(40));
         TextView clock=txt(new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()),58,white,Gravity.CENTER);clock.setTypeface(Typeface.create("sans-serif-light",0));root.addView(clock);
         TextView date=txt(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()),13,muted,Gravity.CENTER);root.addView(date);
@@ -88,7 +91,32 @@ public class MainActivity extends Activity {
         View spacer=new View(this);root.addView(spacer,new LinearLayout.LayoutParams(1,0,1));
         LinearLayout bottom=vertical();bottom.setPadding(dp(16),dp(14),dp(16),dp(14));bottom.setBackground(panel(0x44234b68,0x5553b5d5,22));
         TextView all=txt("⌘     OPEN APP LIBRARY",13,cyan,Gravity.CENTER);bottom.addView(all,new LinearLayout.LayoutParams(-1,dp(32)));all.setOnClickListener(v->showDrawer(""));
+        TextView settings=txt("⚙  NEXORA SETTINGS",11,white,Gravity.CENTER);bottom.addView(settings,new LinearLayout.LayoutParams(-1,dp(34)));settings.setOnClickListener(v->showSettings());
         TextView footer=txt("NEXORA NEXUS  /  YOUR DIGITAL SPACE",9,0xff8198b6,Gravity.CENTER);bottom.addView(footer);root.addView(bottom);
+    }
+    private void showSettings(){
+        base();TextView back=txt("‹   NEXORA SETTINGS",18,cyan,Gravity.LEFT);root.addView(back);back.setOnClickListener(v->showHome());
+        root.addView(gap(18));root.addView(txt("PERSONALIZE YOUR EXPERIENCE",11,muted,Gravity.LEFT));root.addView(gap(12));
+        settingRow("Default Home app","Choose NEXORA as your device launcher",()->requestDefaultLauncher());
+        settingRow("Wallpaper & display","Open Android display and wallpaper settings",()->openSetting(android.provider.Settings.ACTION_DISPLAY_SETTINGS));
+        settingRow("Sound & vibration","Manage device sound and vibration",()->openSetting(android.provider.Settings.ACTION_SOUND_SETTINGS));
+        settingRow("Network & connectivity","Manage Wi-Fi and mobile network",()->openSetting(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
+        settingRow("Device settings","Open full Android settings",()->openSetting(android.provider.Settings.ACTION_SETTINGS));
+        root.addView(gap(18));root.addView(txt("NEXORA CORE  •  VERSION 1.0",10,0xff91a3c4,Gravity.CENTER));
+    }
+    private void settingRow(String title,String detail,Runnable action){
+        LinearLayout card=vertical();card.setPadding(dp(16),dp(14),dp(16),dp(14));card.setBackground(panel(0x44234b68,0x5553b5d5,18));
+        TextView a=txt(title,14,white,Gravity.LEFT);card.addView(a);TextView b=txt(detail,10,muted,Gravity.LEFT);card.addView(b);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(10);root.addView(card,p);card.setOnClickListener(v->action.run());
+    }
+    private void openSetting(String action){try{startActivity(new Intent(action));}catch(Exception e){try{startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));}catch(Exception ignored){}}}
+    private void showNotificationPanel(){
+        base();TextView back=txt("⌃   CLOSE QUICK PANEL",13,cyan,Gravity.CENTER);root.addView(back);back.setOnClickListener(v->showHome());
+        root.addView(gap(20));root.addView(txt("NEXORA CONTROL CENTER",22,white,Gravity.CENTER));root.addView(gap(8));
+        root.addView(txt(new SimpleDateFormat("EEEE, d MMMM  •  HH:mm",Locale.getDefault()).format(new Date()),12,muted,Gravity.CENTER));root.addView(gap(24));
+        String[][] tiles={{"WI-FI","INTERNET"},{"BLUETOOTH","BLUETOOTH"},{"AIRPLANE","AIRPLANE MODE"},{"DND","DO NOT DISTURB"}};
+        for(String[] tile:tiles){TextView t=button(tile[0]+"     /     "+tile[1]);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(52));p.bottomMargin=dp(10);root.addView(t,p);t.setOnClickListener(v->openSetting(android.provider.Settings.ACTION_SETTINGS));}
+        root.addView(gap(12));root.addView(txt("Brightness, network and protected system toggles are managed by Android.",11,muted,Gravity.CENTER));
+        TextView full=button("OPEN ANDROID SETTINGS");root.addView(full,new LinearLayout.LayoutParams(-1,dp(52)));full.setOnClickListener(v->openSetting(android.provider.Settings.ACTION_SETTINGS));
     }
     private void addShortcut(LinearLayout row,String name,String glyph){
         LinearLayout item=vertical();item.setGravity(Gravity.CENTER);TextView icon=txt(glyph,24,cyan,Gravity.CENTER);icon.setBackground(panel(0x55304f6b,0x6653b5d5,19));item.addView(icon,new LinearLayout.LayoutParams(dp(58),dp(58)));
