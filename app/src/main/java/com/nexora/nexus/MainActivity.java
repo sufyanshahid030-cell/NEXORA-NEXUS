@@ -11,6 +11,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
+import android.media.AudioManager;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import android.text.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -98,6 +101,7 @@ public class MainActivity extends Activity {
         base();TextView back=txt("‹   NEXORA SETTINGS",18,cyan,Gravity.LEFT);root.addView(back);back.setOnClickListener(v->showHome());
         root.addView(gap(18));root.addView(txt("PERSONALIZE YOUR EXPERIENCE",11,muted,Gravity.LEFT));root.addView(gap(12));
         settingRow("Default Home app","Choose NEXORA as your device launcher",()->requestDefaultLauncher());
+        settingRow("Notification access","Allow NEXORA to display your notifications",()->openSetting("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
         settingRow("Wallpaper & display","Open Android display and wallpaper settings",()->openSetting(android.provider.Settings.ACTION_DISPLAY_SETTINGS));
         settingRow("Sound & vibration","Manage device sound and vibration",()->openSetting(android.provider.Settings.ACTION_SOUND_SETTINGS));
         settingRow("Network & connectivity","Manage Wi-Fi and mobile network",()->openSetting(android.provider.Settings.ACTION_WIRELESS_SETTINGS));
@@ -110,13 +114,29 @@ public class MainActivity extends Activity {
     }
     private void openSetting(String action){try{startActivity(new Intent(action));}catch(Exception e){try{startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));}catch(Exception ignored){}}}
     private void showNotificationPanel(){
-        base();TextView back=txt("⌃   CLOSE QUICK PANEL",13,cyan,Gravity.CENTER);root.addView(back);back.setOnClickListener(v->showHome());
-        root.addView(gap(20));root.addView(txt("NEXORA CONTROL CENTER",22,white,Gravity.CENTER));root.addView(gap(8));
-        root.addView(txt(new SimpleDateFormat("EEEE, d MMMM  •  HH:mm",Locale.getDefault()).format(new Date()),12,muted,Gravity.CENTER));root.addView(gap(24));
-        String[][] tiles={{"WI-FI","INTERNET"},{"BLUETOOTH","BLUETOOTH"},{"AIRPLANE","AIRPLANE MODE"},{"DND","DO NOT DISTURB"}};
-        for(String[] tile:tiles){TextView t=button(tile[0]+"     /     "+tile[1]);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(52));p.bottomMargin=dp(10);root.addView(t,p);t.setOnClickListener(v->openSetting(android.provider.Settings.ACTION_SETTINGS));}
-        root.addView(gap(12));root.addView(txt("Brightness, network and protected system toggles are managed by Android.",11,muted,Gravity.CENTER));
-        TextView full=button("OPEN ANDROID SETTINGS");root.addView(full,new LinearLayout.LayoutParams(-1,dp(52)));full.setOnClickListener(v->openSetting(android.provider.Settings.ACTION_SETTINGS));
+        base();ScrollView scroll=new ScrollView(this);LinearLayout content=vertical();scroll.addView(content);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        TextView back=txt("⌃   CLOSE CONTROL CENTER",13,cyan,Gravity.CENTER);content.addView(back);back.setOnClickListener(v->showHome());
+        content.addView(gap(18));content.addView(txt("NEXORA CONTROL CENTER",22,white,Gravity.CENTER));content.addView(gap(6));
+        content.addView(txt(new SimpleDateFormat("EEEE, d MMMM  •  HH:mm",Locale.getDefault()).format(new Date()),12,muted,Gravity.CENTER));content.addView(gap(20));
+        content.addView(txt("QUICK CONTROLS",10,cyan,Gravity.LEFT));content.addView(gap(10));
+        quickTile(content,"INTERNET & WI-FI", "android.settings.panel.action.INTERNET_CONNECTIVITY");
+        quickTile(content,"BLUETOOTH", "android.settings.panel.action.BLUETOOTH");
+        quickTile(content,"AIRPLANE MODE", android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS);
+        quickTile(content,"DO NOT DISTURB", android.provider.Settings.ACTION_ZEN_MODE_SETTINGS);
+        content.addView(gap(16));content.addView(txt("DISPLAY BRIGHTNESS  •  THIS APP",10,cyan,Gravity.LEFT));
+        SeekBar bright=new SeekBar(this);bright.setMax(100);bright.setProgress(75);content.addView(bright);
+        bright.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int value,boolean user){if(user){WindowManager.LayoutParams lp=getWindow().getAttributes();lp.screenBrightness=Math.max(.05f,value/100f);getWindow().setAttributes(lp);}}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
+        content.addView(gap(10));content.addView(txt("MEDIA VOLUME",10,cyan,Gravity.LEFT));
+        AudioManager audio=(AudioManager)getSystemService(AUDIO_SERVICE);SeekBar vol=new SeekBar(this);int max=audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);vol.setMax(max);vol.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));content.addView(vol);
+        vol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int value,boolean user){if(user)audio.setStreamVolume(AudioManager.STREAM_MUSIC,value,0);}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
+        content.addView(gap(18));content.addView(txt("RECENT NOTIFICATIONS",10,cyan,Gravity.LEFT));content.addView(gap(8));
+        try{JSONArray items=new JSONArray(getPreferences(0).getString("nexora_notifications","[]"));if(items.length()==0)content.addView(txt("No notifications captured yet. Enable Notification Access in NEXORA Settings.",11,muted,Gravity.CENTER));for(int i=0;i<items.length();i++){JSONObject item=items.getJSONObject(i);LinearLayout card=vertical();card.setPadding(dp(13),dp(11),dp(13),dp(11));card.setBackground(panel(0x44234b68,0x5553b5d5,16));card.addView(txt(item.optString("app","Notification"),12,cyan,Gravity.LEFT));card.addView(txt(item.optString("title",""),13,white,Gravity.LEFT));card.addView(txt(item.optString("text",""),11,muted,Gravity.LEFT));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(8);content.addView(card,p);}}catch(Exception ignored){content.addView(txt("Notification list unavailable.",11,muted,Gravity.CENTER));}
+        content.addView(gap(16));TextView settings=button("OPEN ANDROID NOTIFICATION SETTINGS");content.addView(settings,new LinearLayout.LayoutParams(-1,dp(50)));settings.setOnClickListener(v->openSetting("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+        content.addView(gap(22));
+    }
+    private void quickTile(LinearLayout parent,String label,String action){
+        TextView tile=button(label+"    ↗");LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48));p.bottomMargin=dp(8);parent.addView(tile,p);
+        tile.setOnClickListener(v->{try{Intent i=new Intent(action);if(Build.VERSION.SDK_INT>=29&&action.startsWith("android.settings.panel"))startActivity(i);else startActivity(i);}catch(Exception e){openSetting(android.provider.Settings.ACTION_SETTINGS);}});
     }
     private void addShortcut(LinearLayout row,String name,String glyph){
         LinearLayout item=vertical();item.setGravity(Gravity.CENTER);TextView icon=txt(glyph,24,cyan,Gravity.CENTER);icon.setBackground(panel(0x55304f6b,0x6653b5d5,19));item.addView(icon,new LinearLayout.LayoutParams(dp(58),dp(58)));
