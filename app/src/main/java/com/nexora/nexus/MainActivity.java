@@ -1,6 +1,8 @@
 package com.nexora.nexus;
 
 import android.app.*;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.os.*;
 import android.content.*;
 import android.content.pm.*;
@@ -24,7 +26,7 @@ public class MainActivity extends Activity {
     private boolean drawer=false;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private int introSeconds=20, setupSeconds=20;
-    private Runnable introTick, setupTick;
+    private Runnable introTick, setupTick, clockTick;
     private final String[] setupSteps={"Initializing NEXORA interface","Preparing your app library","Configuring glass visual system","Checking Android home-screen access","Finalizing your personal space"};
 
     @Override public void onCreate(Bundle b){super.onCreate(b);getWindow().setStatusBarColor(bg);getWindow().setNavigationBarColor(bg);getWindow().getDecorView().setSystemUiVisibility(0);if(getPreferences(0).getBoolean("onboarding_done",false))showHome();else showIntro();}
@@ -37,7 +39,7 @@ public class MainActivity extends Activity {
     private TextView button(String s){TextView b=txt(s,14,white,Gravity.CENTER);b.setBackground(panel(0xdd16334b,0xff35dfff,18));b.setPadding(dp(16),0,dp(16),0);b.setElevation(dp(5));return b;}
     private void showIntro(){
         drawer=false;base();root.setGravity(Gravity.CENTER);
-        TextView orb=txt("N",76,cyan,Gravity.CENTER);GradientDrawable glow=panel(0x5535dfff,0xff35dfff,34);orb.setBackground(glow);orb.setElevation(dp(18));LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(dp(126),dp(126));op.gravity=Gravity.CENTER;root.addView(orb,op);
+        TextView orb=txt("N",76,cyan,Gravity.CENTER);GradientDrawable glow=panel(0x5535dfff,0xff35dfff,34);orb.setBackground(glow);orb.setElevation(dp(18));ObjectAnimator spin=ObjectAnimator.ofFloat(orb,"rotation",0f,360f);spin.setDuration(18000);spin.setRepeatCount(ValueAnimator.INFINITE);spin.start();LinearLayout.LayoutParams op=new LinearLayout.LayoutParams(dp(126),dp(126));op.gravity=Gravity.CENTER;root.addView(orb,op);
         root.addView(gap(28));TextView name=txt("N E X O R A",27,white,Gravity.CENTER);root.addView(name);
         TextView sub=txt("N E X U S   //   NEXT-GEN ANDROID INTERFACE",10,cyan,Gravity.CENTER);root.addView(sub);
         root.addView(gap(12));root.addView(txt("SYSTEM ONLINE  •  VISUAL ENGINE  •  NEXORA CORE",9,0xff91a3c4,Gravity.CENTER));root.addView(gap(26));
@@ -81,11 +83,11 @@ public class MainActivity extends Activity {
         LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
         TextView brand=txt("NEXORA",20,cyan,Gravity.CENTER_VERTICAL|Gravity.LEFT);top.addView(brand,new LinearLayout.LayoutParams(0,dp(42),1));
         TextView chip=txt("NEXUS  •  ONLINE",9,0xffb6c9df,Gravity.CENTER);chip.setPadding(dp(10),dp(7),dp(10),dp(7));chip.setBackground(panel(0x332c7894,0x6635dfff,20));top.addView(chip);root.addView(top);
-        TextView system=txt("●  SYSTEM READY     5G / WI-FI     ◈ BATTERY",9,0xff91a3c4,Gravity.CENTER);system.setPadding(0,dp(8),0,0);root.addView(system);
+        TextView system=txt("●  LAUNCHER CORE ACTIVE     ◈ "+getBatteryInfo(),9,0xff91a3c4,Gravity.CENTER);system.setPadding(0,dp(8),0,0);root.addView(system);
         TextView panelBtn=txt("⌄  NOTIFICATION & QUICK PANEL",10,cyan,Gravity.CENTER);panelBtn.setPadding(0,dp(10),0,dp(4));root.addView(panelBtn);panelBtn.setOnClickListener(v->showNotificationPanel());
         root.addView(gap(40));
         TextView clock=txt(new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()),58,white,Gravity.CENTER);clock.setTypeface(Typeface.create("sans-serif-light",0));root.addView(clock);
-        TextView date=txt(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()),13,muted,Gravity.CENTER);root.addView(date);
+        TextView date=txt(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()),13,muted,Gravity.CENTER);root.addView(date);\n        if(clockTick!=null)handler.removeCallbacks(clockTick);clockTick=new Runnable(){public void run(){clock.setText(new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()));date.setText(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()));handler.postDelayed(this,1000);}};handler.post(clockTick);
         root.addView(gap(30));
         LinearLayout searchCard=vertical();searchCard.setPadding(dp(16),dp(13),dp(16),dp(13));searchCard.setBackground(panel(0x55254a65,0x664b91b1,20));
         TextView search=txt("⌕     Search your apps",14,0xffc5d7e9,Gravity.CENTER_VERTICAL);searchCard.addView(search,new LinearLayout.LayoutParams(-1,dp(30)));searchCard.setOnClickListener(v->showDrawer(""));root.addView(searchCard);
@@ -97,7 +99,7 @@ public class MainActivity extends Activity {
         TextView settings=txt("⚙  NEXORA SETTINGS",11,white,Gravity.CENTER);bottom.addView(settings,new LinearLayout.LayoutParams(-1,dp(34)));settings.setOnClickListener(v->showSettings());
         TextView footer=txt("NEXORA NEXUS  /  YOUR DIGITAL SPACE",9,0xff8198b6,Gravity.CENTER);bottom.addView(footer);root.addView(bottom);
     }
-    private void showSettings(){
+    private String getBatteryInfo(){try{Intent i=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));if(i!=null){int level=i.getIntExtra("level",-1),scale=i.getIntExtra("scale",100);int pct=level>=0?Math.round(level*100f/scale):-1;int status=i.getIntExtra("status",-1);return (pct>=0?pct+"%":"Battery")+" "+(status==android.os.BatteryManager.BATTERY_STATUS_CHARGING?"CHARGING":"");}}catch(Exception ignored){}return "DEVICE READY";}\n    private void showSettings(){
         base();TextView back=txt("‹   NEXORA SETTINGS",18,cyan,Gravity.LEFT);root.addView(back);back.setOnClickListener(v->showHome());
         root.addView(gap(18));root.addView(txt("PERSONALIZE YOUR EXPERIENCE",11,muted,Gravity.LEFT));root.addView(gap(12));
         settingRow("Default Home app","Choose NEXORA as your device launcher",()->requestDefaultLauncher());
@@ -166,5 +168,5 @@ public class MainActivity extends Activity {
         if(shown==0)grid.addView(txt("No matching applications",14,muted,Gravity.CENTER));
     }
     @Override public void onBackPressed(){if(drawer)showHome();else if(getPreferences(0).getBoolean("onboarding_done",false))super.onBackPressed();else showIntro();}
-    @Override protected void onDestroy(){super.onDestroy();if(introTick!=null)handler.removeCallbacks(introTick);if(setupTick!=null)handler.removeCallbacks(setupTick);}
+    @Override protected void onDestroy(){super.onDestroy();if(introTick!=null)handler.removeCallbacks(introTick);if(setupTick!=null)handler.removeCallbacks(setupTick);if(clockTick!=null)handler.removeCallbacks(clockTick);}
 }
