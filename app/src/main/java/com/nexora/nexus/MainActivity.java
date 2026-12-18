@@ -87,7 +87,8 @@ public class MainActivity extends Activity {
         TextView panelBtn=txt("⌄  NOTIFICATION & QUICK PANEL",10,cyan,Gravity.CENTER);panelBtn.setPadding(0,dp(10),0,dp(4));root.addView(panelBtn);panelBtn.setOnClickListener(v->showNotificationPanel());
         root.addView(gap(40));
         TextView clock=txt(new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()),58,white,Gravity.CENTER);clock.setTypeface(Typeface.create("sans-serif-light",0));root.addView(clock);
-        TextView date=txt(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()),13,muted,Gravity.CENTER);root.addView(date);\n        if(clockTick!=null)handler.removeCallbacks(clockTick);clockTick=new Runnable(){public void run(){clock.setText(new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()));date.setText(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()));handler.postDelayed(this,1000);}};handler.post(clockTick);
+        TextView date=txt(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()),13,muted,Gravity.CENTER);root.addView(date);
+        if(clockTick!=null)handler.removeCallbacks(clockTick);clockTick=new Runnable(){public void run(){clock.setText(new SimpleDateFormat("HH:mm",Locale.getDefault()).format(new Date()));date.setText(new SimpleDateFormat("EEEE, d MMMM",Locale.getDefault()).format(new Date()));handler.postDelayed(this,1000);}};handler.post(clockTick);
         root.addView(gap(30));
         LinearLayout searchCard=vertical();searchCard.setPadding(dp(16),dp(13),dp(16),dp(13));searchCard.setBackground(panel(0x55254a65,0x664b91b1,20));
         TextView search=txt("⌕     Search your apps",14,0xffc5d7e9,Gravity.CENTER_VERTICAL);searchCard.addView(search,new LinearLayout.LayoutParams(-1,dp(30)));searchCard.setOnClickListener(v->showDrawer(""));root.addView(searchCard);
@@ -99,7 +100,8 @@ public class MainActivity extends Activity {
         TextView settings=txt("⚙  NEXORA SETTINGS",11,white,Gravity.CENTER);bottom.addView(settings,new LinearLayout.LayoutParams(-1,dp(34)));settings.setOnClickListener(v->showSettings());
         TextView footer=txt("NEXORA NEXUS  /  YOUR DIGITAL SPACE",9,0xff8198b6,Gravity.CENTER);bottom.addView(footer);root.addView(bottom);
     }
-    private String getBatteryInfo(){try{Intent i=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));if(i!=null){int level=i.getIntExtra("level",-1),scale=i.getIntExtra("scale",100);int pct=level>=0?Math.round(level*100f/scale):-1;int status=i.getIntExtra("status",-1);return (pct>=0?pct+"%":"Battery")+" "+(status==android.os.BatteryManager.BATTERY_STATUS_CHARGING?"CHARGING":"");}}catch(Exception ignored){}return "DEVICE READY";}\n    private void showSettings(){
+    private String getBatteryInfo(){try{Intent i=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));if(i!=null){int level=i.getIntExtra("level",-1),scale=i.getIntExtra("scale",100);int pct=level>=0?Math.round(level*100f/scale):-1;int status=i.getIntExtra("status",-1);return (pct>=0?pct+"%":"Battery")+" "+(status==android.os.BatteryManager.BATTERY_STATUS_CHARGING?"CHARGING":"");}}catch(Exception ignored){}return "DEVICE READY";}
+    private void showSettings(){
         base();TextView back=txt("‹   NEXORA SETTINGS",18,cyan,Gravity.LEFT);root.addView(back);back.setOnClickListener(v->showHome());
         root.addView(gap(18));root.addView(txt("PERSONALIZE YOUR EXPERIENCE",11,muted,Gravity.LEFT));root.addView(gap(12));
         settingRow("Default Home app","Choose NEXORA as your device launcher",()->requestDefaultLauncher());
