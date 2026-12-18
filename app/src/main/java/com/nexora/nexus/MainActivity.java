@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         quickTile(content,"INTERNET & WI-FI", "android.settings.panel.action.INTERNET_CONNECTIVITY");
         quickTile(content,"BLUETOOTH", "android.settings.panel.action.BLUETOOTH");
         quickTile(content,"AIRPLANE MODE", android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS);
-        quickTile(content,"DO NOT DISTURB", android.provider.Settings.ACTION_ZEN_MODE_SETTINGS);
+        quickTile(content,"DO NOT DISTURB", "android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS");
         content.addView(gap(16));content.addView(txt("DISPLAY BRIGHTNESS  •  THIS APP",10,cyan,Gravity.LEFT));
         SeekBar bright=new SeekBar(this);bright.setMax(100);bright.setProgress(75);content.addView(bright);
         bright.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int value,boolean user){if(user){WindowManager.LayoutParams lp=getWindow().getAttributes();lp.screenBrightness=Math.max(.05f,value/100f);getWindow().setAttributes(lp);}}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
