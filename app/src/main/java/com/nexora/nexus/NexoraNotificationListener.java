@@ -14,9 +14,9 @@ public class NexoraNotificationListener extends NotificationListenerService {
             Bundle extras = sbn.getNotification().extras;
             JSONObject item = new JSONObject();
             item.put("app", sbn.getPackageName());
-            item.put("title", String.valueOf(extras.getCharSequence(Notification.EXTRA_TITLE, "")));
+            item.put("title", String.valueOf(extras.getCharSequence(Notification.EXTRA_TITLE)));
             CharSequence text = extras.getCharSequence(Notification.EXTRA_BIG_TEXT);
-            if (text == null) text = extras.getCharSequence(Notification.EXTRA_TEXT, "");
+            if (text == null) text = extras.getCharSequence(Notification.EXTRA_TEXT);
             item.put("text", String.valueOf(text));
             JSONArray list = new JSONArray(getSharedPreferences("nexora", MODE_PRIVATE).getString("nexora_notifications", "[]"));
             JSONArray next = new JSONArray();
